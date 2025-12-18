@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TET English Pedagogy - Hard Level</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #0288d1;
+            --success: #2e7d32;
+            --error: #c62828;
+            --bg: #f0f2f5;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h1 { text-align: center; color: var(--primary); font-size: 22px; border-bottom: 3px solid var(--secondary); padding-bottom: 10px; }
+        
+        #timer-sticky {
+            position: sticky;
+            top: 0;
+            background: var(--error);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .question-card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .question-text { font-weight: 600; font-size: 1.05rem; margin-bottom: 15px; color: #333; }
+        
+        .options-container { display: flex; flex-direction: column; gap: 10px; }
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-item:hover { background-color: #f1f8ff; border-color: var(--secondary); }
+        .option-item input { margin-right: 12px; cursor: pointer; }
+
+        /* Correct/Incorrect Classes */
+        .correct { background-color: #e8f5e9 !important; border-color: var(--success) !important; color: #1b5e20; font-weight: bold; }
+        .incorrect { background-color: #ffebee !important; border-color: var(--error) !important; color: #b71c1c; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn-submit:hover { background: #0d47a1; }
+
+        #result-box {
+            display: none;
+            text-align: center;
+            background: #e3f2fd;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px dashed var(--secondary);
+        }
+        .review-msg { margin-top: 8px; font-weight: bold; display: none; padding: 5px; border-radius: 4px; }
+
+        footer {
+            margin-top: 30px;
+            padding: 20px;
+            text-align: center;
+            background: #fff;
+            width: 100%;
+            max-width: 850px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #444;
+            line-height: 1.6;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        a { color: var(--secondary); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>English Content & Pedagogy - TS TET Paper 1</h1>
+    <div id="timer-sticky">Time Remaining: 20:00</div>
+
+    <div id="result-box">
+        <h2 id="score-display"></h2>
+        <h3 id="percent-display"></h3>
+        <p>Review your answers below. Correct answers are highlighted in Green.</p>
+    </div>
+
+    <form id="quizForm">
+        <div id="quiz-body"></div>
+        <button type="button" class="btn-submit" id="submitBtn" onclick="calculateResult()">Submit Final Answers</button>
+    </form>
+</div>
+
+<footer>
+    Prepared by:<br>
+    <strong>A Muninder Raju GHM CHINCHOLI B District Nirmal</strong><br>
+    Email: <a href="mailto:muninderadluri@gmail.com">muninderadluri@gmail.com</a>
+</footer>
+
+<script>
+    const questions = [
+        { q: "A teacher uses a news report to teach 'Passive Voice' in a real-world context. This approach is known as:", opts: ["Grammar Translation", "Contextualized Learning", "Deductive Method", "Structural Approach"], ans: 1 },
+        { q: "In the 'Direct Method' of teaching English, which of the following is strictly avoided?", opts: ["Use of Audio-visual aids", "Direct interaction in English", "Translation into Mother Tongue", "Vocabulary teaching"], ans: 2 },
+        { q: "Which skill is primarily enhanced through 'Scanning' a text?", opts: ["Understanding the central theme", "Finding specific information/facts", "Critical analysis of the author", "Deep aesthetic appreciation"], ans: 1 },
+        { q: "According to Stephen Krashen, 'Comprehensible Input' means providing language that is:", opts: ["Way below the learner's level", "Exactly at the learner's level", "Slightly above the current level (i+1)", "Extremely difficult for the learner"], ans: 2 },
+        { q: "A student says 'I goed to market' instead of 'I went'. This is an example of:", opts: ["Lack of intelligence", "Over-generalization of rules", "Linguistic deficiency", "Careless learning"], ans: 1 },
+        { q: "The primary goal of 'Communicative Language Teaching' (CLT) is:", opts: ["Grammatical accuracy", "Linguistic Competence", "Communicative Competence", "Perfect Pronunciation"], ans: 2 },
+        { q: "Which of the following is a 'Receptive Skill'?", opts: ["Speaking", "Writing", "Listening", "None of these"], ans: 2 },
+        { q: "The term 'Lexical Unit' refers to:", opts: ["A single grammatical rule", "A word or a group of words that convey a single meaning", "The rhythm of a sentence", "The sound system of a language"], ans: 1 },
+        { q: "When a teacher provides clues or support to help a child solve a language task, it is called:", opts: ["Conditioning", "Scaffolding", "Reinforcement", "Modeling"], ans: 1 },
+        { q: "Which evaluation is conducted to monitor the 'process' of learning during instruction?", opts: ["Summative", "Diagnostic", "Formative", "Placement"], ans: 2 },
+        { q: "Error correction in a 'Communicative Classroom' should be:", opts: ["Immediate and strict", "Avoided completely", "Delayed to focus on fluency first", "Done by punishing the student"], ans: 2 },
+        { q: "What is the 'Top-Down' approach to listening?", opts: ["Moving from sounds to meaning", "Focusing on background knowledge and context", "Analyzing every word phonetically", "Listening only to the teacher"], ans: 1 },
+        { q: "Which of the following describes 'Cloze Test'?", opts: ["Multiple choice questions", "Fill in the blanks by deleting every nth word", "Writing an essay", "Reading aloud"], ans: 1 },
+        { q: "A 'Port-folio' in language assessment is used for:", opts: ["Recording disciplinary issues", "Collecting student's work over a period of time", "Testing only grammar", "Checking attendance"], ans: 1 },
+        { q: "In English pedagogy, BICS stands for:", opts: ["Basic Interpersonal Communication Skills", "Basic Intellectual Content Skills", "Bilingual Integrated Core Studies", "Behavioral Internal Communication System"], ans: 0 },
+        { q: "Which method emphasizes 'Language is a habit'?", opts: ["Natural Method", "Audio-Lingual Method", "Silent Way", "Task Based Learning"], ans: 1 },
+        { q: "The small unit of 'meaning' in a language is called:", opts: ["Phoneme", "Morpheme", "Syntax", "Lexis"], ans: 1 },
+        { q: "Extensive Reading is primarily done for:", opts: ["Information", "Pleasure and overall understanding", "Grammar analysis", "Vocabulary testing"], ans: 1 },
+        { q: "Which of the following is an example of 'Authentic Material'?", opts: ["A textbook exercise", "A railway timetable", "A grammar chart", "Teacher's lecture notes"], ans: 1 },
+        { q: "Continuous and Comprehensive Evaluation (CCE) emphasizes:", opts: ["Board exams", "Continuous testing", "Holistic development of the learner", "Competitive ranking"], ans: 2 },
+        { q: "The phenomenon where a person's first language affects the second language is:", opts: ["Language Acquisition", "Language Transfer/Interference", "Code-switching", "Bilingualism"], ans: 1 },
+        { q: "A 'Rubric' is a tool used for:", opts: ["Teaching poetry", "Assessment criteria for writing/performance", "Creating a lesson plan", "Managing the classroom"], ans: 1 },
+        { q: "Noam Chomsky's LAD stands for:", opts: ["Language Association Device", "Language Acquisition Device", "Learning Ability Development", "Linguistic Articulation Device"], ans: 1 },
+        { q: "Which approach focuses on the 'Total Physical Response' (TPR)?", opts: ["Reading and Writing", "Linking language with physical movement", "Silent study", "Peer tutoring"], ans: 1 },
+        { q: "Phonological awareness refers to the ability to:", opts: ["Write fast", "Identify and manipulate sounds in spoken language", "Memorize dictionary meanings", "Read complex poems"], ans: 1 },
+        { q: "Which reading sub-skill involves reading to find the 'Gist'?", opts: ["Scanning", "Skimming", "Critical Reading", "Intensive Reading"], ans: 1 },
+        { q: "Vygotsky's theory suggests that language is primarily a:", opts: ["Biological product", "Social tool", "Individual instinct", "Mechanical habit"], ans: 1 },
+        { q: "Standardized tests are usually:", opts: ["Formative", "Summative", "Subjective", "Diagnostic"], ans: 1 },
+        { q: "An 'Eclectic Approach' means:", opts: ["Using only one method strictly", "Combining the best elements of various methods", "Focusing only on technology", "Traditional teaching"], ans: 1 },
+        { q: "The 'Inductive Method' of teaching grammar moves from:", opts: ["Rules to Examples", "Examples to Rules", "Simple to Complex rules", "Teacher to Student"], ans: 1 }
+    ];
+
+    const quizBody = document.getElementById('quiz-body');
+    questions.forEach((data, i) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `card-${i}`;
+        
+        let optsHtml = data.opts.map((opt, index) => `
+            <label class="option-item" id="label-${i}-${index}">
+                <input type="radio" name="q${i}" value="${index}"> ${opt}
+            </label>
+        `).join('');
+
+        card.innerHTML = `
+            <div class="question-text">${i+1}. ${data.q}</div>
+            <div class="options-container">${optsHtml}</div>
+            <div class="review-msg" id="review-${i}">Correct Ans: ${data.opts[data.ans]}</div>
+        `;
+        quizBody.appendChild(card);
+    });
+
+    // Timer
+    let seconds = 20 * 60;
+    const timerBox = document.getElementById('timer-sticky');
+    const timerInterval = setInterval(() => {
+        let m = Math.floor(seconds / 60);
+        let s = seconds % 60;
+        timerBox.innerText = `Time Remaining: ${m}:${s < 10 ? '0' : ''}${s}`;
+        if (seconds <= 0) { clearInterval(timerInterval); calculateResult(); }
+        seconds--;
+    }, 1000);
+
+    function calculateResult() {
+        clearInterval(timerInterval);
+        let score = 0;
+        questions.forEach((data, i) => {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            const review = document.getElementById(`review-${i}`);
+            review.style.display = 'block';
+            review.style.color = 'var(--success)';
+
+            if (selected) {
+                const val = parseInt(selected.value);
+                if (val === data.ans) {
+                    score++;
+                    document.getElementById(`label-${i}-${val}`).classList.add('correct');
+                } else {
+                    document.getElementById(`label-${i}-${val}`).classList.add('incorrect');
+                    document.getElementById(`label-${i}-${data.ans}`).classList.add('correct');
+                }
+            } else {
+                document.getElementById(`label-${i}-${data.ans}`).classList.add('correct');
+            }
+        });
+
+        const percent = ((score / 30) * 100).toFixed(2);
+        document.getElementById('score-display').innerText = `Your Final Score: ${score} / 30`;
+        document.getElementById('percent-display').innerText = `Percentage: ${percent}%`;
+        document.getElementById('result-box').style.display = 'block';
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').style.opacity = '0.5';
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+</script>
+
+</body>
+</html>
